@@ -61,7 +61,7 @@ const CONFIG = {
   // 🎵 Para cada música: titulo, artista e dedicatoria são exibidos.
   // capa/audio/link são opcionais. Sem eles, o site tenta buscar a capa e um trecho de 30s automaticamente.
   musicas: [
-    { titulo: "Linha do Equador", artista: "Caetano Veloso & Djavan", dedicatoria: "Porque o mundo é grande, mas o meu norte é você.", capa: "", audio: "", link: "" },
+    { titulo: "Linha do Equador", artista: "Djavan", dedicatoria: "Porque o mundo é grande, mas o meu norte é você.", capa: "", audio: "", link: "" },
     { titulo: "Ma Meilleure Ennemie", artista: "Stromae & Pomme", dedicatoria: "Para lembrar que a gente é dupla até nas brigas bobas.", capa: "", audio: "", link: "" },
     { titulo: "She's My Collar", artista: "Gorillaz feat. Kali Uchis", dedicatoria: "Pelo seu jeito único, que nenhuma playlist explica.", capa: "", audio: "", link: "" },
     { titulo: "She", artista: "Tyler, The Creator feat. Frank Ocean", dedicatoria: "Porque toda vez que penso em você, essa música toca na minha cabeça.", capa: "", audio: "", link: "" },
