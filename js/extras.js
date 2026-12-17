@@ -27,16 +27,16 @@
     <div class="info"><strong>${m.titulo}</strong><small>${m.artista}</small><p>${m.dedicatoria}</p>
       <div class="acoes"><button class="btn tocar" type="button">▶ Ouvir trecho</button>
       <a href="${m.link || "https://open.spotify.com/search/" + busca(m)}" target="_blank" rel="noopener">Spotify</a>
-      <a href="https://www.youtube.com/results?search_query=${busca(m)}" target="_blank" rel="noopener">YouTube</a></div></div></li>`).join("");
+      <a href="${m.youtube ? "https://www.youtube.com/watch?v=" + m.youtube : "https://www.youtube.com/results?search_query=" + busca(m)}" target="_blank" rel="noopener">YouTube</a></div></div></li>`).join("");
   const faixas = [...lista.children];
 
-  const parar = () => { player.pause(); faixas.forEach(f => { f.classList.remove("tocando"); f.querySelector(".tocar").textContent = "▶ Ouvir trecho"; }); atual = -1; };
+  const parar = () => { lista.querySelectorAll("iframe").forEach(f => f.remove()); player.pause(); faixas.forEach(f => { f.classList.remove("tocando"); f.querySelector(".tocar").textContent = "▶ Ouvir trecho"; }); atual = -1; };
   player.onended = parar;
 
   CONFIG.musicas.forEach(async (m, i) => {
     const img = faixas[i].querySelector("img");
     img.onerror = () => { img.hidden = true; };
-    if (!m.capa || !m.audio) { // busca automática (iTunes) quando faltar capa ou áudio
+    if (!m.capa || (!m.audio && !m.youtube)) { // busca automática (iTunes) quando faltar capa ou áudio
       try {
         const termo = encodeURIComponent(m.busca || `${m.titulo} ${m.artista}`);
         const r = await fetch("https://itunes.apple.com/search?media=music&entity=song&limit=10&term=" + termo);
@@ -44,15 +44,22 @@
         const n = t => t.toLowerCase().replace(/[’‘]/g, "'");
         const ok = res.filter(x => n(x.trackName) === n(m.titulo) || n(x.trackName).startsWith(n(m.titulo) + " ("));
         const s = ok.find(x => n(x.artistName).includes(n(m.artista).split(/[ ,&·]/)[0])) || ok[0] || res[0];
-        if (s) { m.capa ||= s.artworkUrl100.replace("100x100", "600x600"); m.audio ||= s.previewUrl; }
+        if (s) { m.capa ||= s.artworkUrl100.replace("100x100", "600x600"); if (!m.youtube) m.audio ||= s.previewUrl; }
       } catch (e) { /* sem internet ou bloqueado: fica o disco decorativo */ }
     }
     if (m.capa) { img.src = m.capa; img.hidden = false; }
     const btn = faixas[i].querySelector(".tocar");
-    if (!m.audio) btn.hidden = true;
+    if (!m.audio && !m.youtube) btn.hidden = true;
     btn.onclick = () => {
       const pausar = atual === i; parar();
       if (pausar) return;
+      if (m.youtube) {
+        const f = document.createElement("iframe");
+        f.src = `https://www.youtube-nocookie.com/embed/${m.youtube}?autoplay=1`; f.allow = "autoplay; encrypted-media"; f.title = m.titulo;
+        f.style.cssText = "width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:10px";
+        faixas[i].querySelector(".info").append(f); atual = i; faixas[i].classList.add("tocando"); btn.textContent = "❚❚ Fechar";
+        return;
+      }
       player.src = m.audio; player.play().catch(() => {}); atual = i;
       faixas[i].classList.add("tocando"); btn.textContent = "❚❚ Pausar";
     };
